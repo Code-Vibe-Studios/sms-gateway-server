@@ -1,0 +1,32 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: sms-gateway-server
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/smsgateway}
+    username: ${DB_USER:smsgateway}
+    password: ${DB_PASSWORD:smsgateway}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+gateway:
+  admin-token: ${ADMIN_TOKEN:}
+  firebase-credentials-path: ${FIREBASE_CREDENTIALS_PATH:}
+  default-ttl-seconds: 120
+  device-offline-seconds: 180
+  max-attempts: 3
+  ack-timeout-seconds: 10
+  dispatched-timeout-seconds: 30
+  number-limit: 5
+  number-limit-window-minutes: 10
+  body-retention-seconds: 3600
+  scheduler-delay-ms: 5000
