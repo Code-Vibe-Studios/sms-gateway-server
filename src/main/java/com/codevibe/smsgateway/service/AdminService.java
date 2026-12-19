@@ -6,6 +6,7 @@ import com.codevibe.smsgateway.config.GatewayProperties;
 import com.codevibe.smsgateway.domain.ApiKey;
 import com.codevibe.smsgateway.domain.Client;
 import com.codevibe.smsgateway.domain.Device;
+import com.codevibe.smsgateway.domain.MessageStatus;
 import com.codevibe.smsgateway.domain.MessageTemplate;
 import com.codevibe.smsgateway.repo.ApiKeyRepository;
 import com.codevibe.smsgateway.repo.ClientRepository;
@@ -43,7 +44,94 @@ public class AdminService {
             c.setRateLimitPerMinute(req.rateLimitPerMinute());
         }
         clients.save(c);
-        return new Dto.ClientView(c.getId(), c.getName(), c.getStatus(), c.getRateLimitPerMinute(), c.getAllowedCountryCodes());
+        return new Dto.ClientView(c.getId(), c.getName(), c.getStatus(), c.getRateLimitPerMinute(), c.getAllowedCountryCodes(), c.getWebhookUrl());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Dto.ClientView> listClients() {
+        return clients.findAll().stream()
+                .map(c -> new Dto.ClientView(c.getId(), c.getName(), c.getStatus(), c.getRateLimitPerMinute(),
+                        c.getAllowedCountryCodes(), c.getWebhookUrl()))
+                .toList();
+    }
+
+    /** Sets or removes the webhook. A new secret is generated each time a URL is set and returned once. */
+    @Transactional
+    public Dto.WebhookView setWebhook(Long clientId, Dto.SetWebhookRequest req) {
+        Client c = clients.findById(clientId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CLIENT_NOT_FOUND", "No such client"));
+        String url = req.url() == null ? "" : req.url().trim();
+        if (url.isEmpty()) {
+            c.setWebhookUrl(null);
+            c.setWebhookSecret(null);
+            return new Dto.WebhookView(null, null);
+        }
+        validateWebhookUrl(url);
+        String secret = Hashing.randomToken("whsec_", 32);
+        c.setWebhookUrl(url);
+        c.setWebhookSecret(secret);
+        return new Dto.WebhookView(url, secret);
+    }
+
+    private static void validateWebhookUrl(String url) {
+        java.net.URI uri;
+        try {
+            uri = java.net.URI.create(url);
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_WEBHOOK_URL", "Not a valid URL");
+        }
+        String scheme = uri.getScheme();
+        if (uri.getHost() == null || scheme == null || !(scheme.equals("https") || scheme.equals("http"))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_WEBHOOK_URL", "Use an http or https URL");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Dto.ApiKeyView> listKeys(Long clientId) {
+        requireClient(clientId);
+        return apiKeys.findByClientIdOrderById(clientId).stream()
+                .map(k -> new Dto.ApiKeyView(k.getId(), k.getKeyPrefix(), k.getCreatedAt(), k.getLastUsedAt(), k.getRevokedAt()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Dto.TemplateView> listTemplates(Long clientId) {
+        requireClient(clientId);
+        return templates.findByClientIdOrderByName(clientId).stream()
+                .map(t -> new Dto.TemplateView(t.getId(), t.getName(), t.getBody(), t.getTtlSeconds()))
+                .toList();
+    }
+
+    /** Edits a template. Messages already queued keep the text they were rendered with. */
+    @Transactional
+    public Dto.TemplateView updateTemplate(Long clientId, Long templateId, Dto.UpdateTemplateRequest req) {
+        MessageTemplate t = templates.findById(templateId)
+                .filter(x -> x.getClientId().equals(clientId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "TEMPLATE_NOT_FOUND", "No such template"));
+        if (req.name() != null && !req.name().isBlank() && !req.name().equals(t.getName())) {
+            if (templates.findByClientIdAndName(clientId, req.name()).isPresent()) {
+                throw new ApiException(HttpStatus.CONFLICT, "TEMPLATE_EXISTS", "A template with this name already exists");
+            }
+            t.setName(req.name());
+        }
+        if (req.body() != null && !req.body().isBlank()) {
+            t.setBody(req.body());
+        }
+        if (req.ttlSeconds() != null) {
+            t.setTtlSeconds(req.ttlSeconds());
+        }
+        return new Dto.TemplateView(t.getId(), t.getName(), t.getBody(), t.getTtlSeconds());
+    }
+
+    /** Messages still waiting for the phone, oldest first. */
+    @Transactional(readOnly = true)
+    public Dto.QueueView queue() {
+        List<Dto.AdminMessageView> active = messages
+                .findByStatusInOrderByCreatedAtAsc(List.of(MessageStatus.QUEUED, MessageStatus.DISPATCHED)).stream()
+                .map(m -> new Dto.AdminMessageView(m.getId(), m.getClientId(), mask(m.getDestination()),
+                        m.getStatus(), m.getAttempts(), m.getFailureReason(), m.getCreatedAt()))
+                .toList();
+        return new Dto.QueueView(active.size(), active);
     }
 
     /** The raw key is returned once; only its hash is stored. */

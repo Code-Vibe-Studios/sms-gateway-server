@@ -63,4 +63,13 @@ public class SmsMessage {
 
     @Column(length = 100)
     private String failureReason;
+
+    /** True once the final status has been delivered to the client's webhook, or no webhook applies. */
+    @Column(nullable = false)
+    private boolean webhookDone;
+
+    @Column(nullable = false)
+    private int webhookAttempts;
+
+    private Instant webhookNextAt;
 }

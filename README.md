@@ -102,6 +102,34 @@ The Firebase push carries only `message_id`; the OTP text never goes through Fir
 - The OTP text is cleared from the database an hour after creation. Logs never contain it.
 - If no phone has checked in for 5 minutes the server logs an `ALERT` line. Watch for it, or point an uptime monitor at `/health`.
 
+## Admin page
+
+Open `https://<subdomain>/admin` and sign in with the admin token. It shows phone health, the queue, the last 50 messages with failure reasons, and lets you create clients, keys (create and revoke), templates (create and edit), devices and webhooks. Secrets are shown once. Keep `/admin` and `/v1/admin/` off the public internet if you can (see `deploy/nginx.conf.example`).
+
+## Webhook for final status
+
+Set it per client (admin page, or `PUT /v1/admin/clients/{id}/webhook {"url":"https://..."}`; an empty url removes it). The response holds a signing secret, shown once.
+
+The server posts `{"id","status","attempts","failure_reason","created_at","expires_at","sent_at","delivered_at"}` when a message becomes `delivered`, `failed` or `expired`, or has been `sent` for 60 seconds without a delivery report. The body never contains the OTP or the number. Verify it like this:
+
+```
+X-Gateway-Timestamp: <unix seconds>
+X-Gateway-Signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<raw body>" with the secret>
+```
+
+Reply with any 2xx. Failures are retried after 10s, 30s, 2m, 10m and 1h (5 attempts), then dropped; `GET /v1/messages/{id}` still has the status.
+
+## Alerts
+
+Sent to the log always, plus Telegram and/or email when configured (see `.env.example`):
+
+- no phone has checked in for 5 minutes (and a notice when it is back);
+- 3 messages in a row end as `failed` (counted since the last start of the server).
+
+## Templates
+
+`PUT /v1/admin/clients/{id}/templates/{templateId}` with any of `name`, `body`, `ttl_seconds`. Messages already queued keep the text they were rendered with.
+
 ## Not built yet
 
-Admin web page (the admin API exists), webhook to TMT on final status, second-phone failover, Telegram or email alerts.
+Second-phone failover, a nightly database backup, 90-day metadata cleanup, and an IP allow list for TMT.

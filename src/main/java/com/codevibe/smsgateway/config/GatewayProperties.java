@@ -14,5 +14,12 @@ public record GatewayProperties(
         @DefaultValue("30") int dispatchedTimeoutSeconds,
         @DefaultValue("5") int numberLimit,
         @DefaultValue("10") int numberLimitWindowMinutes,
-        @DefaultValue("3600") int bodyRetentionSeconds) {
+        @DefaultValue("3600") int bodyRetentionSeconds,
+        @DefaultValue("5") int webhookMaxAttempts,
+        @DefaultValue("60") int webhookSentGraceSeconds,
+        @DefaultValue("3") int failureStreakAlert,
+        @DefaultValue("") String telegramBotToken,
+        @DefaultValue("") String telegramChatId,
+        @DefaultValue("") String alertEmailTo,
+        @DefaultValue("") String alertEmailFrom) {
 }

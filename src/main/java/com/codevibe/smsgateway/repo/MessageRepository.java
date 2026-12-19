@@ -29,6 +29,10 @@ public interface MessageRepository extends JpaRepository<SmsMessage, String> {
 
     List<SmsMessage> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
+    List<SmsMessage> findByStatusInOrderByCreatedAtAsc(Collection<MessageStatus> statuses);
+
+    List<SmsMessage> findByStatusInAndWebhookDoneFalse(Collection<MessageStatus> statuses);
+
     @Query("select m from SmsMessage m where m.status = :status and (m.lastPushAt is null or m.lastPushAt < :cutoff)")
     List<SmsMessage> findDueForPush(@Param("status") MessageStatus status, @Param("cutoff") Instant cutoff);
 

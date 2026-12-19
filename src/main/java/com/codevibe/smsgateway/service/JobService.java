@@ -1,5 +1,6 @@
 package com.codevibe.smsgateway.service;
 
+import com.codevibe.smsgateway.alert.AlertService;
 import com.codevibe.smsgateway.api.ApiException;
 import com.codevibe.smsgateway.api.Dto;
 import com.codevibe.smsgateway.config.GatewayProperties;
@@ -23,6 +24,7 @@ public class JobService {
     private final MessageRepository messages;
     private final MessageEventRepository events;
     private final GatewayProperties props;
+    private final AlertService alerts;
 
     @Transactional(readOnly = true)
     public Dto.JobView getJob(String id) {
@@ -56,6 +58,7 @@ public class JobService {
             m.setStatus(MessageStatus.SENT);
             m.setSentAt(now);
             events.save(MessageEvent.of(id, "SENT", null));
+            alerts.recordOutcome(true, null);
         } else if (result == DeviceResult.DELIVERED && (current.isActive() || current == MessageStatus.SENT)) {
             m.setStatus(MessageStatus.DELIVERED);
             m.setDeliveredAt(now);
@@ -63,6 +66,7 @@ public class JobService {
                 m.setSentAt(now);
             }
             events.save(MessageEvent.of(id, "DELIVERED", null));
+            alerts.recordOutcome(true, null);
         } else if (result == DeviceResult.FAILED && current.isActive()) {
             m.setFailureReason(req.reason());
             if (m.getAttempts() < props.maxAttempts() && m.getExpiresAt().isAfter(now)) {
@@ -73,6 +77,7 @@ public class JobService {
             } else {
                 m.setStatus(MessageStatus.FAILED);
                 events.save(MessageEvent.of(id, "FAILED", req.reason()));
+                alerts.recordOutcome(false, req.reason());
             }
         }
         return new Dto.StatusResponse(m.getId(), m.getStatus());

@@ -78,7 +78,24 @@ public final class Dto {
             @Min(1) Integer rateLimitPerMinute) {
     }
 
-    public record ClientView(Long id, String name, String status, int rateLimitPerMinute, String allowedCountryCodes) {
+    public record ClientView(Long id, String name, String status, int rateLimitPerMinute, String allowedCountryCodes,
+                             String webhookUrl) {
+    }
+
+    /** url null or blank removes the webhook. The secret is returned once, when a webhook is set. */
+    public record SetWebhookRequest(@Size(max = 500) String url) {
+    }
+
+    public record WebhookView(String url, String secret) {
+    }
+
+    public record ApiKeyView(Long id, String prefix, Instant createdAt, Instant lastUsedAt, Instant revokedAt) {
+    }
+
+    public record UpdateTemplateRequest(
+            @Size(max = 100) String name,
+            @Size(max = 500) String body,
+            @Min(10) @Max(900) Integer ttlSeconds) {
     }
 
     public record KeyView(Long id, String prefix, String apiKey) {
@@ -117,6 +134,9 @@ public final class Dto {
             int attempts,
             String failureReason,
             Instant createdAt) {
+    }
+
+    public record QueueView(long depth, List<AdminMessageView> messages) {
     }
 
     public record HealthView(String status, boolean deviceOnline, Instant lastDeviceHeartbeat, long queueDepth) {

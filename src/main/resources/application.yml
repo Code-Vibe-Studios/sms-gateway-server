@@ -17,6 +17,17 @@ spring:
     enabled: true
   jackson:
     property-naming-strategy: SNAKE_CASE
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 
 gateway:
   admin-token: ${ADMIN_TOKEN:}
@@ -30,3 +41,11 @@ gateway:
   number-limit-window-minutes: 10
   body-retention-seconds: 3600
   scheduler-delay-ms: 5000
+  webhook-max-attempts: 5
+  webhook-sent-grace-seconds: 60
+  failure-streak-alert: 3
+  # Alerts: set a Telegram bot token and chat id, and/or an email address (needs spring.mail.* below).
+  telegram-bot-token: ${TELEGRAM_BOT_TOKEN:}
+  telegram-chat-id: ${TELEGRAM_CHAT_ID:}
+  alert-email-to: ${ALERT_EMAIL_TO:}
+  alert-email-from: ${ALERT_EMAIL_FROM:}

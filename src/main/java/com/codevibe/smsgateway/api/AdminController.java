@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -26,6 +27,37 @@ public class AdminController {
     @PostMapping("/clients")
     public ResponseEntity<Dto.ClientView> createClient(@Valid @RequestBody Dto.CreateClientRequest body) {
         return ResponseEntity.status(HttpStatus.CREATED).body(admin.createClient(body));
+    }
+
+    @GetMapping("/clients")
+    public List<Dto.ClientView> clients() {
+        return admin.listClients();
+    }
+
+    @PutMapping("/clients/{clientId}/webhook")
+    public Dto.WebhookView setWebhook(@PathVariable Long clientId, @Valid @RequestBody Dto.SetWebhookRequest body) {
+        return admin.setWebhook(clientId, body);
+    }
+
+    @GetMapping("/clients/{clientId}/keys")
+    public List<Dto.ApiKeyView> keys(@PathVariable Long clientId) {
+        return admin.listKeys(clientId);
+    }
+
+    @GetMapping("/clients/{clientId}/templates")
+    public List<Dto.TemplateView> templates(@PathVariable Long clientId) {
+        return admin.listTemplates(clientId);
+    }
+
+    @PutMapping("/clients/{clientId}/templates/{templateId}")
+    public Dto.TemplateView updateTemplate(@PathVariable Long clientId, @PathVariable Long templateId,
+                                           @Valid @RequestBody Dto.UpdateTemplateRequest body) {
+        return admin.updateTemplate(clientId, templateId, body);
+    }
+
+    @GetMapping("/queue")
+    public Dto.QueueView queue() {
+        return admin.queue();
     }
 
     @PostMapping("/clients/{clientId}/keys")

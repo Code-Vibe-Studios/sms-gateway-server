@@ -1,5 +1,6 @@
 package com.codevibe.smsgateway.service;
 
+import com.codevibe.smsgateway.alert.AlertService;
 import com.codevibe.smsgateway.config.GatewayProperties;
 import com.codevibe.smsgateway.domain.MessageEvent;
 import com.codevibe.smsgateway.domain.MessageStatus;
@@ -32,6 +33,7 @@ public class DispatchScheduler {
     private final DeviceRepository devices;
     private final DispatchService dispatch;
     private final GatewayProperties props;
+    private final AlertService alerts;
     private final AtomicBoolean offlineAlerted = new AtomicBoolean(false);
 
     @Scheduled(fixedDelayString = "${gateway.scheduler-delay-ms:5000}")
@@ -88,9 +90,11 @@ public class DispatchScheduler {
         boolean online = devices.findFirstByLastHeartbeatAfterOrderByLastHeartbeatDesc(
                 now.minusSeconds(OFFLINE_ALERT_SECONDS)).isPresent();
         if (!online && offlineAlerted.compareAndSet(false, true)) {
-            log.error("ALERT: no phone has checked in for {} seconds", OFFLINE_ALERT_SECONDS);
+            alerts.alert("SMS gateway: phone is offline",
+                    "No phone has checked in for " + OFFLINE_ALERT_SECONDS + " seconds. New OTPs are being rejected "
+                            + "with DEVICE_OFFLINE. Check that the phone is on, charged and online.");
         } else if (online && offlineAlerted.compareAndSet(true, false)) {
-            log.info("Phone is back online");
+            alerts.info("SMS gateway: phone is back online", "The phone is checking in again.");
         }
     }
 
@@ -98,5 +102,6 @@ public class DispatchScheduler {
         m.setStatus(MessageStatus.FAILED);
         m.setFailureReason(reason);
         events.save(MessageEvent.of(m.getId(), "FAILED", reason));
+        alerts.recordOutcome(false, reason);
     }
 }

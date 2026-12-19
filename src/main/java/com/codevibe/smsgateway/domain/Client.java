@@ -35,6 +35,14 @@ public class Client {
     @Column(nullable = false, length = 200)
     private String allowedCountryCodes = "+91";
 
+    /** Where final message statuses are posted; null when the client has no webhook. */
+    @Column(length = 500)
+    private String webhookUrl;
+
+    /** Signs webhook bodies (HMAC-SHA256). Shown to the admin once, when the webhook is set. */
+    @Column(length = 100)
+    private String webhookSecret;
+
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 }
