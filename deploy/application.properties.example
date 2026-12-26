@@ -1,0 +1,14 @@
+# Copy to application.properties NEXT TO docker-compose.yml on the server, then fill in the real values.
+# That file holds the database password: it is git-ignored and must never be committed.
+# It is read from /app/config/ inside the container and overrides the defaults packaged in the jar.
+# On first start the server creates its own tables (Flyway). If the database already has tables of the
+# same names, or any tables and no flyway_schema_history table, the server refuses to start and changes nothing.
+spring.datasource.url=jdbc:mysql://<mysql-host>:3306/<database>?useSSL=false&allowPublicKeyRetrieval=true
+spring.datasource.username=<user>
+spring.datasource.password=<password>
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.datasource.hikari.maximum-pool-size=${DB_POOL_MAX_SIZE:20}
+spring.datasource.hikari.minimum-idle=${DB_POOL_MIN_IDLE:5}
+spring.datasource.hikari.connection-timeout=10000
+spring.datasource.hikari.max-lifetime=1500000
+spring.datasource.hikari.keepalive-time=300000

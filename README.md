@@ -25,7 +25,7 @@ Without `FIREBASE_CREDENTIALS_PATH` the server skips the push and the phone pick
 
 ## Deploy with Docker
 
-1. `cp .env.example .env` and set `DB_URL`, `DB_USER`, `DB_PASSWORD` (the MySQL database, which must already exist; the server creates its tables on first start) and `ADMIN_TOKEN`.
+1. `cp .env.example .env` and set `ADMIN_TOKEN`. Then `cp deploy/application.properties.example application.properties` and fill in the MySQL connection (the database must already exist; the server creates its tables on first start). This file holds the password and is git-ignored.
 2. Firebase console: Project settings, Service accounts, Generate new private key. Save it as `firebase-service-account.json` next to `docker-compose.yml`.
 3. `docker compose up -d --build`
 4. Point your subdomain at the server and put nginx in front (`deploy/nginx.conf.example`), with a Let's Encrypt certificate. The app listens on 127.0.0.1:8080 only.

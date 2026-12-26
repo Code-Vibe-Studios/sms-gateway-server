@@ -5,9 +5,6 @@ services:
     mem_limit: 768m
     environment:
       JAVA_TOOL_OPTIONS: -Xmx512m
-      DB_URL: ${DB_URL:?set DB_URL in .env}
-      DB_USER: ${DB_USER:?set DB_USER in .env}
-      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN in .env}
       FIREBASE_CREDENTIALS_PATH: /run/secrets/firebase.json
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
@@ -20,6 +17,8 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     volumes:
       - ./firebase-service-account.json:/run/secrets/firebase.json:ro
+      # Database settings live in this file on the server only (copy deploy/application.properties.example).
+      - ./application.properties:/app/config/application.properties:ro
     ports:
       # Host port is configurable because another service may already use 8080 (set APP_PORT in .env).
       - "127.0.0.1:${APP_PORT:-8080}:8080"

@@ -5,3 +5,5 @@ firebase-service-account.json
 .idea/
 *.iml
 .vscode/
+application.properties
+config/
