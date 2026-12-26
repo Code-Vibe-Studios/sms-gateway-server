@@ -5,4 +5,4 @@ ALTER TABLE clients ADD COLUMN webhook_secret VARCHAR(100);
 ALTER TABLE messages ADD COLUMN webhook_done BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE messages ALTER COLUMN webhook_done SET DEFAULT FALSE;
 ALTER TABLE messages ADD COLUMN webhook_attempts INT NOT NULL DEFAULT 0;
-ALTER TABLE messages ADD COLUMN webhook_next_at TIMESTAMPTZ;
+ALTER TABLE messages ADD COLUMN webhook_next_at DATETIME(6);

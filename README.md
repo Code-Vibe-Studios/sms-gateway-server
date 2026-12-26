@@ -11,10 +11,10 @@ Companion repo: `sms-gateway-android`.
 
 ## Run locally
 
-Needs Java 21, Maven and PostgreSQL.
+Needs Java 21, Maven and MySQL 8 (or MariaDB 10.6+).
 
 ```bash
-export DB_URL=jdbc:postgresql://localhost:5432/smsgateway DB_USER=smsgateway DB_PASSWORD=smsgateway
+export DB_URL='jdbc:mysql://localhost:3306/smsgateway?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true' DB_USER=smsgateway DB_PASSWORD=smsgateway
 export ADMIN_TOKEN=$(openssl rand -hex 32)
 mvn spring-boot:run
 ```
@@ -25,7 +25,7 @@ Without `FIREBASE_CREDENTIALS_PATH` the server skips the push and the phone pick
 
 ## Deploy with Docker
 
-1. `cp .env.example .env` and set `DB_PASSWORD` and `ADMIN_TOKEN`.
+1. `cp .env.example .env` and set `DB_URL`, `DB_USER`, `DB_PASSWORD` (the MySQL database, which must already exist; the server creates its tables on first start) and `ADMIN_TOKEN`.
 2. Firebase console: Project settings, Service accounts, Generate new private key. Save it as `firebase-service-account.json` next to `docker-compose.yml`.
 3. `docker compose up -d --build`
 4. Point your subdomain at the server and put nginx in front (`deploy/nginx.conf.example`), with a Let's Encrypt certificate. The app listens on 127.0.0.1:8080 only.

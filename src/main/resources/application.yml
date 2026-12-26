@@ -6,11 +6,21 @@ spring:
   application:
     name: sms-gateway-server
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/smsgateway}
+    # MySQL. Set DB_URL, DB_USER and DB_PASSWORD in the environment (.env); never commit real values.
+    url: ${DB_URL:jdbc:mysql://localhost:3306/smsgateway?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
     username: ${DB_USER:smsgateway}
     password: ${DB_PASSWORD:smsgateway}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-timeout: 10000
+      max-lifetime: 1500000
+      keepalive-time: 300000
   jpa:
     open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
     hibernate:
       ddl-auto: none
   flyway:

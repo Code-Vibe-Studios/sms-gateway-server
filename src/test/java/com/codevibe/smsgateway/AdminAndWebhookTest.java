@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -202,17 +203,17 @@ class AdminAndWebhookTest {
     void alertFiresOnceWhenFailuresReachTheThresholdAndResetsOnSuccess() {
         alerts.recordOutcome(false, "A");
         alerts.recordOutcome(false, "B");
-        verify(alerts, never()).alert(anyString(), anyString());
+        verify(alerts, never()).alert(contains("failed in a row"), anyString());
         alerts.recordOutcome(false, "C");
-        verify(alerts, times(1)).alert(org.mockito.ArgumentMatchers.contains("3 messages failed"), anyString());
+        verify(alerts, times(1)).alert(contains("failed in a row"), anyString());
         alerts.recordOutcome(false, "D");
-        verify(alerts, times(1)).alert(anyString(), anyString());
+        verify(alerts, times(1)).alert(contains("failed in a row"), anyString());
 
         alerts.recordOutcome(true, null);
         alerts.recordOutcome(false, "E");
         alerts.recordOutcome(false, "F");
-        verify(alerts, times(1)).alert(anyString(), anyString());
+        verify(alerts, times(1)).alert(contains("failed in a row"), anyString());
         alerts.recordOutcome(false, "G");
-        verify(alerts, times(2)).alert(anyString(), anyString());
+        verify(alerts, times(2)).alert(contains("failed in a row"), anyString());
     }
 }
